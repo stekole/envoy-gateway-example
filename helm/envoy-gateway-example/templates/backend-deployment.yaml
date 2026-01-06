@@ -1,0 +1,38 @@
+{{- if .Values.exampleApp.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.exampleApp.name }}
+  namespace: {{ .Values.exampleApp.namespace }}
+  labels:
+    {{- include "envoy-gateway-example.labels" . | nindent 4 }}
+    {{- include "envoy-gateway-example.backend.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.exampleApp.replicas }}
+  selector:
+    matchLabels:
+      {{- include "envoy-gateway-example.backend.labels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "envoy-gateway-example.backend.labels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: {{ .Values.exampleApp.name }}
+        image: "{{ .Values.exampleApp.image.repository }}:{{ .Values.exampleApp.image.tag }}"
+        imagePullPolicy: {{ .Values.exampleApp.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.exampleApp.service.port }}
+          name: http
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        resources:
+          {{- toYaml .Values.exampleApp.resources | nindent 10 }}
+{{- end }}

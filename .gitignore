@@ -1,0 +1,19 @@
+# Helm
+helm/*/charts/
+helm/*/Chart.lock
+*.tgz
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kubernetes
+kubeconfig
+*.kubeconfig

@@ -1,0 +1,31 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your Envoy Gateway example has been deployed.
+
+To verify the installation:
+
+  1. Check Envoy Gateway deployment:
+     kubectl wait --timeout=5m -n envoy-gateway-system \
+       deployment/envoy-gateway-{{ include "envoy-gateway-example.fullname" . }}-gateway-helm \
+       --for=condition=Available
+
+  2. Check Gateway status:
+     kubectl get gateway {{ .Values.gateway.name }} -n {{ .Values.gateway.namespace }}
+
+  3. Check HTTPRoute status:
+     kubectl get httproute -n {{ .Values.httpRoute.namespace }}
+
+{{- if .Values.exampleApp.enabled }}
+
+  4. Get the Gateway address:
+     export GATEWAY_HOST=$(kubectl get gateway {{ .Values.gateway.name }} -n {{ .Values.gateway.namespace }} \
+       -o jsonpath='{.status.addresses[0].value}')
+
+  5. Test the backend service:
+     curl -H "Host: {{ index .Values.httpRoute.hostnames 0 }}" http://$GATEWAY_HOST/
+
+{{- end }}
+
+For more information, visit:
+  - Documentation: https://gateway.envoyproxy.io/
+  - GitHub: https://github.com/envoyproxy/gateway

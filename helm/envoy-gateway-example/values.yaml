@@ -1,0 +1,93 @@
+# Envoy Gateway Example Configuration
+
+# Install Envoy Gateway as a dependency
+envoyGateway:
+  install: true
+  # Override values for the gateway-helm subchart if needed
+  # deployment:
+  #   replicas: 2
+
+# Gateway Class Configuration
+gatewayClass:
+  name: eg
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+
+# Gateway Configuration
+gateway:
+  name: eg-gateway
+  namespace: default
+  gatewayClassName: eg
+
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+    # Uncomment to enable HTTPS
+    # - name: https
+    #   protocol: HTTPS
+    #   port: 443
+    #   tls:
+    #     mode: Terminate
+    #     certificateRefs:
+    #       - kind: Secret
+    #         name: example-tls-cert
+
+# Example Backend Application
+exampleApp:
+  enabled: true
+  name: backend
+  namespace: default
+
+  replicas: 2
+
+  image:
+    repository: gcr.io/k8s-staging-gateway-api/echo-basic
+    tag: v20231214-v1.0.0-140-gf544a46e
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 3000
+
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+# HTTP Route Configuration
+httpRoute:
+  name: backend-route
+  namespace: default
+
+  # Hostname for routing (leave empty for any hostname)
+  hostnames:
+    - "www.example.com"
+
+  # Path-based routing rules
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: backend
+          port: 3000
+
+# Additional HTTP Routes for advanced scenarios
+additionalRoutes: []
+# Example:
+# - name: api-route
+#   namespace: default
+#   hostnames:
+#     - "api.example.com"
+#   rules:
+#     - matches:
+#         - path:
+#             type: PathPrefix
+#             value: /api
+#       backendRefs:
+#         - name: api-backend
+#           port: 8080

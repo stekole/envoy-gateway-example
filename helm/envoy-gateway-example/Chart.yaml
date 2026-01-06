@@ -1,0 +1,26 @@
+apiVersion: v2
+name: envoy-gateway-example
+description: Example Helm chart for deploying applications with Envoy Gateway
+type: application
+version: 0.1.0
+appVersion: "1.0"
+
+dependencies:
+  - name: gateway-helm
+    version: "v1.4.6"
+    repository: "oci://docker.io/envoyproxy"
+    condition: envoyGateway.install
+
+keywords:
+  - envoy
+  - gateway
+  - api-gateway
+  - kubernetes
+  - ingress
+
+maintainers:
+  - name: envoy-gateway-example
+
+home: https://gateway.envoyproxy.io
+sources:
+  - https://github.com/envoyproxy/gateway

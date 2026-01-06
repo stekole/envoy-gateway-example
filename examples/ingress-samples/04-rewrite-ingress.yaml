@@ -1,0 +1,22 @@
+# Ingress with Rewrite
+# Uses nginx annotations for URL rewriting
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rewrite-app
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.example.com
+    http:
+      paths:
+      - path: /v1(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: api-v1-service
+            port:
+              number: 8080

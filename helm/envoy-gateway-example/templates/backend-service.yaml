@@ -1,0 +1,19 @@
+{{- if .Values.exampleApp.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.exampleApp.name }}
+  namespace: {{ .Values.exampleApp.namespace }}
+  labels:
+    {{- include "envoy-gateway-example.labels" . | nindent 4 }}
+    {{- include "envoy-gateway-example.backend.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.exampleApp.service.type }}
+  ports:
+  - port: {{ .Values.exampleApp.service.port }}
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector:
+    {{- include "envoy-gateway-example.backend.labels" . | nindent 4 }}
+{{- end }}
